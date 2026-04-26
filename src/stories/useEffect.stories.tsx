@@ -1,6 +1,5 @@
 import {useEffect, useState} from "react";
 
-
 export default {
     title: 'useEffect demo'
 }
@@ -37,10 +36,15 @@ export const SetTimeoutExample = () => {
     console.log('SetTimeoutExample')
 
     useEffect(() => {
-        setInterval(() => {
+        const intervalId = setInterval(() => {
             console.log('tick')
             setCounter(state => state + 1)
         }, 1000)
+        return () => {
+            clearInterval(intervalId)
+            console.log('interval cleared')
+        }
+
     }, [])
 
     return <>
@@ -49,3 +53,49 @@ export const SetTimeoutExample = () => {
         {/*<button onClick={() => setCounter(counter + 1)}>counter +</button>*/}
     </>
 }
+
+export const ResetEffectExample = () => {
+    const [counter, setCounter] = useState(1)
+
+    console.log('Component rendered with ' + counter)
+
+    useEffect(() => {
+        console.log('Effect occurred:' + counter)
+
+        return () => {
+            console.log('Reset effect ' + counter)
+        }
+    }, [counter])
+
+    return <>
+        Hello, counter: {counter} <button onClick={() => {setCounter(counter + 1)}}>+</button>
+    </>
+}
+
+export const KeysTrackerExample = () => {
+    const [text, setText] = useState('')
+
+    console.log('Component rendered with ' + text)
+
+    useEffect(() => {
+        const handler = (e: KeyboardEvent) => {
+            console.log(e.key)
+            setText(text + e.key)
+        }
+        window.addEventListener('keydown', handler)
+        return () => {
+            window.removeEventListener('keydown', handler)
+        }
+    }, [text])
+
+    return <>
+        Typed text: {text}
+    </>
+
+}
+
+
+
+
+
+
